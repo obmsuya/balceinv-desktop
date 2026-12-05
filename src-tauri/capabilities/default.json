@@ -12,7 +12,6 @@
     "core:window:allow-set-focus",
     "shell:allow-execute",
     "shell:allow-open",
-    "stronghold:default",
     "updater:default",
     "process:allow-restart",
     "dialog:allow-save",

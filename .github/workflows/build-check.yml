@@ -86,12 +86,9 @@ jobs:
           cache-dependency-path: 'frontend/pnpm-lock.yaml'
 
       - name: Install Rust
-        # ponytail: pinned to 1.99.1 because Rust 1.100 links std's WaitOnAddress to vertdll.dll through
-        # stronghold's windows 0.36.1 import library (rust-lang/rust#165915, desktop #94). Upgrade once
-        # stronghold is updated or replaced and check-windows-imports.ps1 passes on the new toolchain.
         uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
           targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       - name: Install Linux dependencies
