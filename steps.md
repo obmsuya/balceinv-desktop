@@ -3904,17 +3904,31 @@ Issues:
 ### Implementation status
 - [x] `release.yml` and `build-check.yml` install Rust 1.99.1, with a `# ponytail:` naming the upgrade trigger.
 - [x] **New `src-tauri/scripts/check-windows-imports.ps1`.** It prints where `app.exe` gets its thread-wait functions, using `dumpbin`, and exits 1 if anything comes from `vertdll.dll`.
-- [x] **The release builds the Windows app once** (`tauri build --no-bundle`) and runs the check **before** `tauri-action` publishes. Build-check runs it after its build.
-- [x] obmsuya/balceinv-desktop#95 (issue #94), released as v2.0.24.
+- [x] **The release builds the Windows app once and runs the check before `tauri-action` publishes.** Build-check runs it after its build.
+  - **First attempt (v2.0.24): `tauri build --no-bundle` run from `src-tauri`.**
+    - `beforeBuildCommand` (`pnpm --prefix ../frontend generate`) then looked for the frontend one folder too high.
+    - The Windows job stopped before publishing. So **v2.0.24 has only macOS and Linux files**, and its release notes say so.
+  - **Fixed in v2.0.25 (obmsuya/balceinv-desktop#97).** The step runs `pnpm --prefix frontend generate`, then `cargo build --release --features tauri/custom-protocol`, then the check.
+- [x] PRs and releases:
+  - obmsuya/balceinv-desktop#95 (issue #94), with release PR #96 (v2.0.24);
+  - obmsuya/balceinv-desktop#97 (v2.0.25).
 - [ ] Follow-up: update or replace Stronghold, so newer Rust links correctly, then lift the pin.
 
 ### Verification performed
 - **The check on the official executables:** v2.0.18 `app.exe` passes; v2.0.23 `app.exe` exits 1 naming WaitOnAddress, WakeByAddressAll.
 - **Build-check:** dispatched on the fix branch with Rust 1.99.1, Windows included; the import check passes on the new build.
-- **v2.0.24:** unpacked the published `.msi` and ran the check on its `app.exe`.
+- **The v2.0.25 pre-check, run locally with the same three commands:**
+  - the build finished;
+  - the check reports all three functions from `api-ms-win-core-synch-l1-2-0.dll`.
+- **The official v2.0.25 installer:**
+  - the release log shows `rustc 1.99.1`;
+  - the `.msi`, unpacked with `msiexec /a`, has an `app.exe` that passes the check: WaitOnAddress, WakeByAddressAll and WakeByAddressSingle all come from `api-ms-win-core-synch-l1-2-0.dll`, and nothing from `vertdll.dll`.
+- **Cloud deploys for v2.0.23, v2.0.24 and v2.0.25 failed at "wait for /health"** with `ssh: connect to host ... port 22: Connection refused`.
+  - The rollback was refused too, so the new image stayed live.
+  - `https://pos.faltasi.com/health` answers 200. The backend code is unchanged since v2.0.23.
 
 ### Manual follow-up required
 - **The client's laptop:**
-  1. Install v2.0.24 over the current version; the app must open and stay open.
+  1. Install **v2.0.25** over the current version; the app must open and stay open.
   2. Make a sale and close and reopen the app twice. The crash happened on a thread wait, so repeat starts matter.
   3. If it still closes, collect a new dump. `vertdll` must no longer appear in the stack.
