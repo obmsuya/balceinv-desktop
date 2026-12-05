@@ -3932,3 +3932,38 @@ Issues:
   1. Install **v2.0.25** over the current version; the app must open and stay open.
   2. Make a sale and close and reopen the app twice. The crash happened on a thread wait, so repeat starts matter.
   3. If it still closes, collect a new dump. `vertdll` must no longer appear in the stack.
+
+## Phase 58: drop Stronghold so Windows builds can use current Rust (2026-12-05)
+
+### Findings being fixed
+- **The Rust 1.99.1 pin from Phase 57 was a stopgap.**
+  - `tauri-plugin-stronghold` 2.3.1 → `iota_stronghold` 2.1.0 → `stronghold_engine` → `stronghold-runtime` 2.0.1, the newest release, still pulls in `windows` 0.36.1. That crate's import library is what makes Rust 1.100+ link `WaitOnAddress` to `vertdll.dll`.
+  - The only newer plugin is `3.0.0-alpha.3`, which runs on the same engine.
+- **Stronghold stored one value: the desktop `session_token`** (`frontend/app/composables/useSecureStorage.ts`). The vault password `balceinv-desktop-vault-v1` is fixed in the shipped JavaScript, so the vault only hid the token, it did not protect it.
+
+### Implementation status
+- [x] **Frontend: `useSecureStorage` → `useSessionToken`.** The token is kept in the webview's localStorage (`balce:session-token`), and a `// ponytail:` comment names the ceiling and the trigger for moving to the OS credential store. Callers changed: `useAuth`, `middleware/auth.global.ts`, `plugins/auth.ts`.
+- [x] **`@tauri-apps/plugin-stronghold` removed** from `package.json`. Only its 10 lockfile lines were removed, because `pnpm remove` re-resolved about 1,200 unrelated lines.
+- [x] **Desktop: removed `tauri-plugin-stronghold`, its init in `lib.rs`, `sha2`, and the `stronghold:default` capability.** `Cargo.lock` only loses packages (about 90, including `windows` 0.36.1); nothing was upgraded.
+- [x] **On start, `remove_old_session_vault` deletes `vault.hold` from the app data folder.** Desktop users therefore sign in once after updating; sessions expire after 30 days anyway.
+- [x] **`release.yml` and `build-check.yml` now pin Rust 1.100.1**, the version that broke before. The ponytail is gone, and `check-windows-imports.ps1` still guards every Windows build.
+- [x] PRs and issues:
+  - desktop: obmsuya/balceinv-desktop#99 (issue #98);
+  - frontend: obmsuya/balceinv#133 (issue #132).
+
+### Verification performed
+- **`cargo tree -i windows@0.36.1 --target x86_64-pc-windows-msvc`:** no longer matches any package.
+- **`pnpm install --frozen-lockfile`:** passes with the edited lockfile.
+- **build-check dispatched on `fix/drop-stronghold`, Rust 1.100.1, all four platforms succeeded.** The Windows import check reports WaitOnAddress, WakeByAddressSingle and WakeByAddressAll from `api-ms-win-core-synch-l1-2-0.dll`, and no `vertdll.dll`.
+- **Local release build** (`cargo build --release --features tauri/custom-protocol`, database in the scratchpad, `BALCE_LICENSE_CHECK=off`), driven over WebView2 DevTools with playwright-cli:
+  - a dummy `%APPDATA%\com.balceinv.appault.hold` was deleted on start;
+  - signing in went to `/pos` and saved the token;
+  - after restarting the app, opening `/pos` directly worked, and `/api/auth/me` answered 200 with the stored Bearer token;
+  - signing out from the lock screen removed the token, and `/pos` then sent the user to `/login`.
+
+### Manual follow-up required
+- **On a Windows PC that ran v2.0.25:**
+  1. Install the release with this change.
+  2. The app asks for a sign-in once. After that, sales, the receipt window and Settings must work.
+  3. Close and reopen the app twice; it must stay open.
+- **On a shop PC with a second till on the LAN:** confirm the till still signs in. It uses cookies in the browser, not this token.
