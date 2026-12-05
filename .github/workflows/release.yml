@@ -99,8 +99,12 @@ jobs:
 
       # 4. Setup Rust Compilation Toolchain
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
+        # ponytail: pinned to 1.99.1 because Rust 1.100 links std's WaitOnAddress to vertdll.dll through
+        # stronghold's windows 0.36.1 import library (rust-lang/rust#165915, desktop #94). Upgrade once
+        # stronghold is updated or replaced and check-windows-imports.ps1 passes on the new toolchain.
+        uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: 1.99.1
           targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       # 5. Native OS Dependency Bundling
@@ -118,6 +122,17 @@ jobs:
       # 6. Build frontend and bundle Tauri Application
       - name: Install frontend dependencies
         run: pnpm --prefix frontend install
+
+      - name: Build the Windows app and refuse a vertdll.dll link before publishing
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        run: |
+          npm install -g @tauri-apps/cli@v2
+          Push-Location src-tauri
+          tauri build --no-bundle
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          ./src-tauri/scripts/check-windows-imports.ps1 src-tauri/target/release/app.exe
 
       - name: Build Tauri App
         uses: tauri-apps/tauri-action@v0
