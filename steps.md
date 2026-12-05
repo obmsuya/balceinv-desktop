@@ -3888,3 +3888,33 @@ Issues:
 - **Defender:** submit the v2.0.23 installer at microsoft.com/wdsi/filesubmission as an incorrect detection, as for earlier builds.
 - **Assets:** on a full-books client, add an asset account, then Money out must show it under the assets group and the balance sheet must show the purchase.
 - **Trial:** create a new business after the release; the trial badge must show about 183 days. Existing trials are unchanged unless the owner asks to extend them.
+
+## Phase 57: the Windows app crashes on open because of the compiler (2026-12-05)
+
+### Findings being fixed
+- **The app still opened and closed on v2.0.23.** The client captured crash dumps: `0xC0000005` in `vertdll!RtlpWaitOnAddressWithTimeout` ← `vertdll!WaitOnAddress` ← `app.exe`. Defender, SFC and WebView2 were clean, and `backend.exe` started and kept running on its own. So Phase 56's popup could not help: it is `app.exe` itself that crashes.
+- **Cause: the compiler, not our code.** `.github/workflows/release.yml` installed `dtolnay/rust-toolchain@stable`.
+  - Releases up to v2.0.18 were built with Rust 1.99.1, and v2.0.20 onwards with 1.100.x (v2.0.19 was never published).
+  - `src-tauri/Cargo.lock` is identical from v2.0.18 to v2.0.22.
+  - Rust 1.100 binds std's `WaitOnAddress` and `WakeByAddressAll` to the first import library that lists them (rust-lang/rust#165915). `tauri-plugin-stronghold` → `iota_stronghold` → `stronghold-runtime` pulls in `windows` 0.36.1, whose `windows.lib` lists the `vertdll.dll` versions. Those only work inside VBS enclaves.
+- **Evidence from the official installers** (unpacked with `msiexec /a`, import tables read):
+  - v2.0.18: `api-ms-win-core-synch-l1-2-0.dll` gives WaitOnAddress, WakeByAddressSingle, WakeByAddressAll;
+  - v2.0.23: `api-ms-win-core-synch-l1-2-0.dll` gives WakeByAddressSingle; `vertdll.dll` gives WaitOnAddress, WakeByAddressAll.
+
+### Implementation status
+- [x] `release.yml` and `build-check.yml` install Rust 1.99.1, with a `# ponytail:` naming the upgrade trigger.
+- [x] **New `src-tauri/scripts/check-windows-imports.ps1`.** It prints where `app.exe` gets its thread-wait functions, using `dumpbin`, and exits 1 if anything comes from `vertdll.dll`.
+- [x] **The release builds the Windows app once** (`tauri build --no-bundle`) and runs the check **before** `tauri-action` publishes. Build-check runs it after its build.
+- [x] obmsuya/balceinv-desktop#95 (issue #94), released as v2.0.24.
+- [ ] Follow-up: update or replace Stronghold, so newer Rust links correctly, then lift the pin.
+
+### Verification performed
+- **The check on the official executables:** v2.0.18 `app.exe` passes; v2.0.23 `app.exe` exits 1 naming WaitOnAddress, WakeByAddressAll.
+- **Build-check:** dispatched on the fix branch with Rust 1.99.1, Windows included; the import check passes on the new build.
+- **v2.0.24:** unpacked the published `.msi` and ran the check on its `app.exe`.
+
+### Manual follow-up required
+- **The client's laptop:**
+  1. Install v2.0.24 over the current version; the app must open and stay open.
+  2. Make a sale and close and reopen the app twice. The crash happened on a thread wait, so repeat starts matter.
+  3. If it still closes, collect a new dump. `vertdll` must no longer appear in the stack.
