@@ -3950,6 +3950,7 @@ Issues:
 - [x] PRs and issues:
   - desktop: obmsuya/balceinv-desktop#99 (issue #98);
   - frontend: obmsuya/balceinv#133 (issue #132).
+- [x] Released as v2.0.26 (release PR obmsuya/balceinv-desktop#100). The frontend pointer is the revamp merge `7f8178d`.
 
 ### Verification performed
 - **`cargo tree -i windows@0.36.1 --target x86_64-pc-windows-msvc`:** no longer matches any package.
@@ -3960,6 +3961,11 @@ Issues:
   - signing in went to `/pos` and saved the token;
   - after restarting the app, opening `/pos` directly worked, and `/api/auth/me` answered 200 with the stored Bearer token;
   - signing out from the lock screen removed the token, and `/pos` then sent the user to `/login`.
+
+- **v2.0.26 release:**
+  - all four platforms were published, and the Windows job log shows `rustc 1.100.1`;
+  - the official `.msi`, unpacked with `msiexec /a`, has an `app.exe` whose WaitOnAddress, WakeByAddressSingle and WakeByAddressAll all come from `api-ms-win-core-synch-l1-2-0.dll`, with no `vertdll.dll`;
+  - the cloud deploy succeeded this time, and `/health` answers 200.
 
 ### Manual follow-up required
 - **On a Windows PC that ran v2.0.25:**
