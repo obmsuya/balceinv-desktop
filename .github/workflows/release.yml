@@ -127,11 +127,10 @@ jobs:
         if: matrix.platform == 'windows-latest'
         shell: pwsh
         run: |
-          npm install -g @tauri-apps/cli@v2
-          Push-Location src-tauri
-          tauri build --no-bundle
+          pnpm --prefix frontend generate
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Pop-Location
+          cargo build --release --features tauri/custom-protocol --manifest-path src-tauri/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./src-tauri/scripts/check-windows-imports.ps1 src-tauri/target/release/app.exe
 
       - name: Build Tauri App
