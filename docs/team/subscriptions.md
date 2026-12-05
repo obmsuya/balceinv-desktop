@@ -19,7 +19,7 @@ Button names are written as **English (Kiswahili)**.
 
 | Question | Answer |
 | :--- | :--- |
-| How long is the free trial? | **14 days**. On the desktop it starts when the business is created on that computer. Online it starts when the business signs up. Online businesses that already existed got 14 days from 30 Sep 2026. Everything works during the trial. |
+| How long is the free trial? | **6 months (183 days)** for businesses created from v2.0.23 on; trials that started earlier keep their 14 days. On the desktop it starts when the business is created on that computer. Online it starts when the business signs up. Online businesses that already existed got 14 days from 30 Sep 2026. Everything works during the trial. |
 | What happens when the trial or a plan ends? | A **5-day grace period**. Everything still works, with red "renew" warnings. |
 | What happens after the grace period? | The POS **locks**: no selling, no reports, and other tills connected to that computer stop too. **No data is lost.** It all comes back the moment the POS is renewed. |
 | Does the POS need internet every day? | Desktop: no. It works offline until the plan (plus the 5 grace days) runs out, and internet is only needed to pay or renew. Online: it always needs internet anyway. |
@@ -29,7 +29,7 @@ Button names are written as **English (Kiswahili)**.
 
 ## What the customer sees, step by step
 
-1. **Free trial (14 days).** A badge at the top shows **Free trial (Kipindi cha majaribio)** and the days left. The owner sees a **Subscribe** button.
+1. **Free trial (6 months).** A badge at the top shows **Free trial (Kipindi cha majaribio)** and the days left. The owner sees a **Subscribe** button.
 2. **Plan ending soon.** When 7 days or fewer are left on a paid plan, the badge says the subscription ends soon.
 3. **Grace period (5 days).** The badge turns red and a message says **Subscription ended (Usajili umeisha)**, with the days left before the POS locks. Selling still works.
 4. **Locked.** A full screen says **Subscription ended (Usajili umeisha)**:

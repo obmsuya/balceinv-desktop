@@ -56,7 +56,7 @@ You are done. Skip to [After the business is created](#after-the-business-is-cre
 6. Type the owner's **full name**, **email address** and **password**.
 7. Click **Create business account (Unda akaunti ya biashara)**.
 
-The app signs the owner in and opens the till. The desktop app starts with a **14-day free trial**; the owner pays for a plan inside the app before it ends.
+The app signs the owner in and opens the till. The desktop app starts with a **6-month free trial**; the owner pays for a plan inside the app before it ends.
 
 ---
 

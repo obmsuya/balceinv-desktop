@@ -62,7 +62,7 @@ Nobody types anything again, and everyone signs in online with the **same email 
 
 - Check a few products, today's sales and the stock levels together with the owner.
 - **From now on, the shop sells online only.** The computer keeps its old copy but does not see anything done online. Staff should stop using the desktop app to sell.
-- The online business starts a **14-day free trial**. Days the shop paid on the desktop do **not** move automatically. If they had paid days left, activate their new **Subscription ID** with the sales tool for the remaining days (see [The sales tool](sales-tool.md)).
+- The online business starts a **6-month free trial**. Days the shop paid on the desktop do **not** move automatically. If they had paid days left, activate their new **Subscription ID** with the sales tool for the remaining days (see [The sales tool](sales-tool.md)).
 
 ### When it does not work
 
