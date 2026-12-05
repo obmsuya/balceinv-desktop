@@ -1,4 +1,3 @@
-use sha2::{Digest, Sha256};
 use std::sync::Mutex;
 use tauri::Manager;
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
@@ -114,6 +113,22 @@ fn start_backend(app: &tauri::App) -> Result<(), String> {
     Ok(())
 }
 
+fn remove_old_session_vault(app: &tauri::App) {
+    let Ok(app_data_directory) = app.path().app_data_dir() else {
+        return;
+    };
+    let old_vault_path = app_data_directory.join("vault.hold");
+    if !old_vault_path.exists() {
+        return;
+    }
+    if let Err(remove_error) = std::fs::remove_file(&old_vault_path) {
+        log::warn!(
+            "[app] could not remove the old sign-in vault {}: {remove_error}",
+            old_vault_path.display()
+        );
+    }
+}
+
 fn log_panics_before_closing() {
     let default_panic_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |panic_info| {
@@ -131,11 +146,6 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_stronghold::Builder::new(|password| {
-            let mut hasher = Sha256::new();
-            hasher.update(password.as_bytes());
-            hasher.finalize().to_vec()
-        }).build())
         // Enabled unconditionally (not just debug) so sidecar failures are visible.
         .plugin(
             tauri_plugin_log::Builder::default()
@@ -143,6 +153,7 @@ pub fn run() {
                 .build(),
         )
         .setup(|app| {
+            remove_old_session_vault(app);
             if let Err(start_error) = start_backend(app) {
                 log::error!("[backend] {start_error}");
                 app.manage(SidecarHandle(Mutex::new(None)));
