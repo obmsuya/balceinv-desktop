@@ -3956,7 +3956,7 @@ Issues:
 - **`pnpm install --frozen-lockfile`:** passes with the edited lockfile.
 - **build-check dispatched on `fix/drop-stronghold`, Rust 1.100.1, all four platforms succeeded.** The Windows import check reports WaitOnAddress, WakeByAddressSingle and WakeByAddressAll from `api-ms-win-core-synch-l1-2-0.dll`, and no `vertdll.dll`.
 - **Local release build** (`cargo build --release --features tauri/custom-protocol`, database in the scratchpad, `BALCE_LICENSE_CHECK=off`), driven over WebView2 DevTools with playwright-cli:
-  - a dummy `%APPDATA%\com.balceinv.appault.hold` was deleted on start;
+  - a dummy `%APPDATA%\com.balceinv.app\vault.hold` was deleted on start;
   - signing in went to `/pos` and saved the token;
   - after restarting the app, opening `/pos` directly worked, and `/api/auth/me` answered 200 with the stored Bearer token;
   - signing out from the lock screen removed the token, and `/pos` then sent the user to `/login`.
