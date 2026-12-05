@@ -3853,3 +3853,38 @@ Issues:
   3. Books must open without a "Start books" step.
   4. Make a cash sale and check it appears in the books.
 - **Existing client after updating:** Settings → Features must be unchanged.
+
+## Phase 56: app closes on open, asset purchases, 6-month trial (2026-12-05)
+
+### Findings being fixed
+- **The app closes by itself on open after updating** (client laptop, v2.0.22). `src-tauri/src/lib.rs` spawned `backend.exe` with `.expect(...)` inside `setup()`. When the sidecar is missing or blocked (Windows Security, as in Phase 48), a Windows release build panics, exits with code 101, shows nothing and logs nothing. Reproduced locally by removing `backend.exe`. A Defender scan of the v2.0.22 installer on our machine was clean, so the client's cause is not confirmed yet.
+- **Asset accounts can't be chosen in Money out.** `isSpendable` in `backend/internal/accounting/service.go` only allowed expense accounts, so an asset account the owner added in the chart of accounts (full books) was saved and on, but never offered.
+- **Free trial: 14 days → 6 months** (owner's request). One constant, `license.TrialDurationDays` in `backend/license/license.go`.
+
+### Implementation status
+- [x] **Crash popup** (`src-tauri/src/lib.rs`): `start_backend` returns an error instead of panicking. `setup()` shows a bilingual error with what to do (Protection history → allow → reinstall). A panic hook logs `[app] crashed: …`. If the backend stops by itself, the message shows the exit code and its last `level=ERROR` line.
+- [x] **Assets:** active asset accounts with `is_system` false are spendable. Cash, Bank and Stock stay out. Money out lists them under "Things the business keeps (assets)" / "Mali ya biashara (vitu inavyomiliki)". The purchase debits the asset, so it is on the balance sheet, not P&L.
+- [x] **Trial:** `TrialDurationDays = 183` (half a year rounded up). Trials that already started keep their end date. The moved-online message and the team guides say 6 months.
+- [x] PRs and issues:
+  - desktop: obmsuya/balceinv-desktop#92 (issue #91);
+  - backend: obmsuya/balceinv-api#163 (issue #161), obmsuya/balceinv-api#164 (issue #162);
+  - frontend: obmsuya/balceinv#130 (issue #128), obmsuya/balceinv#131 (issue #129).
+
+### Verification performed
+- **Crash popup:** `cargo build --release` with the sidecar built by `go build -trimpath -ldflags="-H=windowsgui -s -w"`, then four runs:
+  - normal start: no dialog, the app works;
+  - `backend.exe` removed: dialog "backend.exe was not found" plus the Windows Security advice;
+  - backend killed while running: dialog "It stopped with code 1";
+  - broken database: dialog shows the migration error line.
+- **Assets:**
+  - new `internal/accounting/asset_purchase_test.go` (each engine): spendable, balances, P&L expenses 0, balance sheet balanced, Cash/Stock and a turned-off asset refused. It fails on the old code.
+  - `go build ./...`, `go vet`, accounting and tenancy packages on SQLite; Postgres in the PR's CI.
+  - `node scripts/locales.check.ts`, `pnpm build`.
+  - In the app against a local backend: recorded 450,000 for "Samani na vifaa" (JE-000001); the balance sheet is balanced and shows it; P&L expenses 0.
+- **Trial:** license, subscriptions, businessmove, tenancy, admin and licensing packages pass on SQLite; the tests now compare with the constant (183 days remaining for a new business).
+
+### Manual follow-up required
+- **Client whose app closes:** after updating, either the app opens, or it shows the new message with the reason. If it says backend.exe was not found or could not start: Windows Security → Protection history → allow Balce Inventory → reinstall. Ask for `%LOCALAPPDATA%\com.balceinv.app\logs` if it keeps happening.
+- **Defender:** submit the v2.0.23 installer at microsoft.com/wdsi/filesubmission as an incorrect detection, as for earlier builds.
+- **Assets:** on a full-books client, add an asset account, then Money out must show it under the assets group and the balance sheet must show the purchase.
+- **Trial:** create a new business after the release; the trial badge must show about 183 days. Existing trials are unchanged unless the owner asks to extend them.
