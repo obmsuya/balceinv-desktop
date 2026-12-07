@@ -1,14 +1,12 @@
-# Extra and Brk lines
+# Extra, and selling another shop's item
 
 ## Short answer
 
 - **Extra (Ziada)** raises the price of one cart line. Every cashier has it, next to **Discount (Punguzo)**.
-- **Brk lines** record something sold through the shop that is not the shop's stock, for example an item fetched from another shop. The owner turns them on in **Settings → Features (Vipengele)**.
-- **Reports → Brk and Extra (Winga na Ziada)** lists every Extra and Brk line. Use it for the evening count and to pay whoever is owed.
+- **Sell another shop's item (Uza bidhaa ya duka lingine)** is for something the shop does not have, fetched from another shop and sold to the customer. The owner turns it on in **Settings → Features (Vipengele)**.
+- **Reports → Other shops and Extra (Maduka mengine na Ziada)** lists both. Use it for the evening count and to pay the other shops.
 
-"Brk" is short for brokerage. The English screens say **Brk**, so customers do not understand the word. The Kiswahili screens say **winga**, the word the shops already use.
-
-Tap the small **?** next to **Add Brk line** or **Brk share** for a short explanation on the screen. The Extra box explains itself at the top.
+Before v2.0.27 this was called **Brk** in English and **winga** in Kiswahili. People did not understand those words, so the screens now say what it is.
 
 ## Raise a price with Extra
 
@@ -19,31 +17,32 @@ Tap the small **?** next to **Add Brk line** or **Brk share** for a short explan
 
 To take it off, press the badge again and press **Remove (Ondoa)**.
 
-## Sell a Brk line
+## Sell another shop's item
 
-1. The owner turns on **Settings → Features (Vipengele) → Brk lines (Mistari ya winga)** and saves.
-2. At the till, press **Add Brk line (Ongeza mstari wa winga)** under the cart.
-3. Type what was sold, how many, and the price each.
-4. Type the **Brk share**: the part paid out, to the broker or the other shop. Leave it empty if the shop keeps it all.
-5. Press **Add to cart (Weka kwenye kikapu)**, then take payment as usual.
+1. The owner turns on **Settings → Features (Vipengele) → Sell other shops' items (Uza bidhaa za maduka mengine)** and saves.
+2. At the till, press **Sell another shop's item (Uza bidhaa ya duka lingine)** under the cart.
+3. Type what was sold, how many, and **Customer pays (Mteja analipa)** for each one.
+4. Type **You pay the other shop (Unalipa duka lingine)**: the total for the line, not for each one. It must be filled in. Type 0 if you pay nothing.
+5. Check **Your profit (Faida yako)** on the same window, then add it to the cart and take payment as usual.
 
-The same button is on **New order** for customer orders and in the invoice editor. On an invoice, the Brk share is counted as cost when the invoice is marked delivered.
+**Example:** the customer pays 25,000 and you pay the other shop 20,000. Your profit is 5,000. If the shop charges VAT, the VAT in the 25,000 (3,814) comes off too, so the profit is 1,186.
 
-## See Extra and Brk in reports
+The same button is on **New order** for customer orders and in the invoice editor.
 
-Go to **Reports (Ripoti)** and pick the period, for example **Today (Leo)** for the evening count.
+## How it shows in reports
 
-- **Brk and Extra (Winga na Ziada):** one row per line, with the time, receipt, staff member, item, Extra, Brk and Brk share, and totals at the top.
-- **Sales per day (Mauzo kwa siku)** and **Sales per staff member (Mauzo kwa mfanyakazi)** get Extra, Brk and Brk share columns when the period has any.
-- **Sales report (Ripoti ya mauzo)** lists the totals under "Other figures".
+- **Takings (Makusanyo)** are the shop's own goods only. The 25,000 is not in them.
+- **Gross profit (Faida ghafi)** is the profit on the shop's own goods plus the 5,000 kept.
+- **Sales per day** and **Products sold** show the same takings and the same profit at the top for the same dates.
+- **How customers paid** still counts the full 25,000, because that money came in.
 
 ## Common questions
 
-- **Does the customer see the extra, the word Brk or the share?** No. The receipt shows only the item name and the price they pay.
-- **Does a Brk line change stock?** No. It is not a product.
-- **Where does the money show?** In sales and the cash taken, like any sale. The Brk share counts as cost, so profit shows what the shop really earned.
-- **Who gets the extra?** The report shows which staff member made each sale. It does not record a fundi's name, so write it in your book if someone else brought the customer.
-- **Can I refund a Brk line?** Not on its own yet. Void the sale and sell again.
-- **The Add Brk line button is missing.** The owner has not turned the switch on, or the till page needs a refresh after saving.
+- **Does the customer see that it came from another shop?** No. The receipt and the invoice show only the item name and the price.
+- **Does it change stock?** No. It is not one of the shop's products.
+- **An old sale shows the full price as profit.** Before v2.0.27 the amount for the other shop could be left empty, and empty was saved as 0. The app cannot know what was really paid. Void that sale and record it again with the right amount; use [the day picker](past-day-sales.md) to keep it on its own day.
+- **Who gets the Extra?** The report shows which staff member made each sale. It does not record a fundi's name.
+- **Can I refund another shop's item?** Not on its own yet. Void the sale and sell again.
+- **The button is missing.** The owner has not turned the switch on, or the till page needs a refresh after saving.
 - **Why is Discount missing but Extra is there?** Discount needs the till discount permission on the person's role. Extra does not.
-- **Does Discount come off each item?** Yes, since v2.0.17, the same as Extra. 500 off a line of 3 takes 1,500 off.
+- **Does Discount come off each item?** Yes, the same as Extra. 500 off a line of 3 takes 1,500 off.

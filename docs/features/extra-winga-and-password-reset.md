@@ -6,7 +6,15 @@ Three things a client asked for on WhatsApp on 2 November 2026:
 2. **Winga lines:** a winga (a broker) brings a customer and sells something the shop does not stock. The shop takes the money, keeps part, and gives the winga their share.
 3. **Forgot password?** The link on the sign-in page went to a page that did not exist.
 
-For the support answers, see the team guides [Extra and Brk lines](../team/extra-and-brk.md) and [Forgotten password](../team/forgot-password.md).
+For the support answers, see the team guides [Extra, and selling another shop's item](../team/extra-and-brk.md) and [Forgotten password](../team/forgot-password.md).
+
+## Update, 8 December 2026: plain words, and the share must be typed
+
+People did not understand "Brk" or "winga" and complained about a broker being involved.
+
+- **Words people see:** "Sell another shop's item" (Uza bidhaa ya duka lingine), "You pay the other shop" and "Your profit". The report is "Other shops and Extra". Tables, JSON fields and error codes stay `winga` / `brk`.
+- **What you pay the other shop must be filled in** on the till, orders and invoices; 0 is allowed. An empty box used to save 0, so the whole price counted as profit.
+- **Customers still see only the item name,** on the receipt and the invoice.
 
 ## Update, 4 November 2026: "Brk" and the reports
 

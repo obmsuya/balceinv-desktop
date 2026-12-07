@@ -7,8 +7,6 @@
 - **A saved stock arrival can be changed.** Open it and press **Change (Hariri)**. Stock moves only by the difference, and payments already made stay with it.
 - **Pay (Lipa)** is on any stock arrival that still owes money. After saving one with money still owed, its details open by themselves so you can pay straight away.
 
-These need the backend from balceinv-api #149 and #150 and the screens from balceinv #121. They are not in a release yet.
-
 ## Save a supplier order as a draft
 
 1. Go to **Purchases → Orders** and press **New order**.
@@ -25,6 +23,15 @@ An order that was sent can't be deleted; use **Cancel order (Ghairi oda)** inste
 2. If you have to stop, press **Save draft (Hifadhi rasimu)**.
 3. The draft is listed under **Drafts (Rasimu)** at the top of the Stock arrived tab. Press **Continue (Endelea)** to finish it, or the bin to delete it.
 4. When the counting is done, press **Save stock (Hifadhi stoku)**. The stock goes in and the draft disappears.
+
+## Change the selling price when stock arrives
+
+From v2.0.27, each product line in **Stock arrived (Stoku imefika)** shows **Selling price now (Bei ya kuuza sasa)** and a box for **New selling price (Bei mpya ya kuuza)**.
+
+- Type the new price and it changes at the till when you press **Save stock (Hifadhi stoku)**.
+- Leave it empty and the selling price stays. The cost price is always updated.
+- A warning shows when the selling price is lower than what you paid.
+- The box needs the permission to edit products.
 
 ## Change a saved stock arrival
 
