@@ -1,6 +1,6 @@
 [package]
 name = "app"
-version = "2.0.26"
+version = "2.0.27"
 description = "Balce Inventory desktop app"
 authors = ["Faltasi"]
 license = ""
