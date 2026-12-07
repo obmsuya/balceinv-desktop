@@ -29,13 +29,13 @@ The logo and brand colour come from **Settings → Branding**, the same as recei
 ## 2. Make an invoice
 
 1. **Invoices (Ankara)** → **New (Mpya)** → **Invoice (Ankara)**.
-2. **Bill to (Kwa):** choose the customer, or add a new one there. If the customer already has a saved order, press **Fill from a saved order (Jaza kutoka kwenye oda iliyohifadhiwa)** instead: pick the order and the customer, the items, their Discount and Extra, the Brk lines and the order number fill in by themselves.
+2. **Bill to (Kwa):** choose the customer, or add a new one there. If the customer already has a saved order, press **Fill from a saved order (Jaza kutoka kwenye oda iliyohifadhiwa)** instead: pick the order and the customer, the items, their Discount and Extra, other shops' items and the order number fill in by themselves.
 3. Check the dates. Type their order number (LPO) in **Their order no.** if they gave one.
 4. **Add the items:**
    - Search a product: its name, unit and price fill in by themselves. **The price is locked** (it shows a lock). It is the product's price, or the wholesale price when the quantity reaches the wholesale minimum, as at the till.
    - To change what the customer pays, use **Discount (Punguzo)** or **Extra (Ziada)** on that line. Both work per item: 500 off a line of 4 takes 2,000 off. Discount needs the same permission as at the till.
    - **Add typed line (Ongeza mstari wa kuandika)** is for things that are not products: transport, labour, installation. Write what it is and its price.
-   - **Add Brk line (Ongeza mstari wa winga)** is for an item sold through the shop that is not your stock. Type its name, price and the **Brk share** that is paid out. It shows in amber and takes nothing from stock.
+   - **Sell another shop's item (Uza bidhaa ya duka lingine)** is for an item you fetch from another shop. Type its name, its price and what you pay the other shop (0 if nothing). It shows in amber and takes nothing from stock.
 5. **Save draft (Hifadhi rasimu).** The preview on the right shows the exact PDF the customer will receive.
 6. When it is right, press **Save and send (Hifadhi na tuma)**. A sent invoice cannot be edited any more. To change it, cancel it and make a new one.
 
@@ -122,7 +122,7 @@ The owner, and anyone whose role has the **Invoices** permissions (**Roles**):
 Staff only see invoices for the shops they work in.
 
 **Why can't I type a new price on an invoice?**
-The owner asked for it. A product's price is locked so every change shows on the record: use **Discount** to lower it or **Extra** to raise it. Typed lines and Brk lines still take any price.
+The owner asked for it. A product's price is locked so every change shows on the record: use **Discount** to lower it or **Extra** to raise it. Typed lines and other shops' items still take any price.
 
 **The invoice total is not in today's sales on the dashboard.**
 Correct: the dashboard and sales reports count till sales only. Invoice money is on the Invoices page and, if the books are on, in Profit & loss.
