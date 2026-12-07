@@ -3973,3 +3973,48 @@ Issues:
   2. The app asks for a sign-in once. After that, sales, the receipt window and Settings must work.
   3. Close and reopen the app twice; it must stay open.
 - **On a shop PC with a second till on the LAN:** confirm the till still signs in. It uses cookies in the browser, not this token.
+
+## Phase 59: client feedback "POS MAREKEBISHO" and plain words for Brk (2026-12-08)
+
+### Findings being fixed
+- **The receipt window stayed over the till until it was closed by hand** (`frontend/app/composables/usePrint.ts`, `frontend/app/pages/receipts/[id].vue`). The client wrote that a sale can't be completed from "Print list" without cancelling it. No screen has that name; this window and its print dialog are the closest match, and the client has not confirmed it.
+- **Sales per day and Products sold did not agree** (`backend/internal/reports/documents.go`). Sales per day added the profit from Brk into gross profit, while Products sold listed only the shop's goods, and nothing on the page explained the gap.
+- **The full Brk price counted as profit.** The share was optional and an empty box was saved as 0 (`frontend/app/components/pos/WingaLineDialog.vue`, `InvoiceEditorDialog.vue`).
+- **A sale could only be recorded for now** (`backend/internal/sales/`).
+- **Stock arrived changed only the cost price** (`backend/internal/suppliers/`, `frontend/app/components/suppliers/StockArrivedDialog.vue`).
+- **People did not understand "Brk" or "winga"** and complained about a broker being involved.
+
+### Implementation status
+- [x] **Receipt window:** opens at the top left, has a Close button, and closes on `afterprint` (Print or Cancel; not on phones). Desktop needs the `core:window:allow-close` capability.
+- [x] **Reports:** both reports start with the same takings and gross profit. Profit on own goods and profit from other shops' items have their own lines when there are any.
+- [x] **Plain words:** "Sell another shop's item" (Uza bidhaa ya duka lingine). What is paid to the other shop must be typed, 0 is allowed, and the window shows the profit, after VAT when the shop charges it. Customers still see only the item name.
+- [x] **Past-day sales:**
+  - `sold_on` on the sale request, `sales.entered_at` and the permission `past_sales:create` (migration 000077, both engines);
+  - refused for a future day, an EFD shop, a closed month, or a day before the books started;
+  - a day picker at the till, and an "Entered later" badge in Sales History.
+- [x] **Stock arrived:** an optional new selling price per line for people who may edit products, with a warning when it is below cost.
+- [x] **Team docs:** `docs/team/extra-and-brk.md`, `docs/team/past-day-sales.md` (new), `purchases.md`, `invoices.md`.
+- [x] PRs and issues:
+  - backend: obmsuya/balceinv-api#168, #169, #170 (issues #165, #166, #167);
+  - frontend: obmsuya/balceinv#138, #139, #140, #141 (issues #134 to #137);
+  - desktop: obmsuya/balceinv-desktop#102 (issue #101), released as v2.0.27.
+
+### Verification performed
+- **Backend CI:** the `go` job passed on SQLite and Postgres for all three PRs. On this Windows PC three tests that this round did not touch fail on path separators and a file in use: `TestDesktopDefaults`, `TestDesktopKeepsMediaNextToTheDatabase`, `TestStaticAppFallsBackToIndexButNeverForApi`.
+- **`node scripts/locales.check.ts`** passes (3269 keys), and `pnpm generate` builds.
+- **The release build of the screens, on a throwaway SQLite shop** (`BALCE_LICENSE_CHECK=off`, with `/api/license/status` stubbed in the test browser because this PC's own licence has ended):
+  - **Another shop's item:** can't be added with the amount empty or above the price. 25,000 less 20,000 shows a profit of 5,000, or 1,186 with VAT on. Checked in Kiswahili at phone width.
+  - **Past-day sale for 5 December:** receipt SALE-20261205-0001, dated 5 December, badge and details in Sales History. A cashier without the permission has no day button. The permission shows on the Roles screen.
+  - **Report PDFs opened and read:** Sales per day, Products sold and Sales per shop all show takings 18,600 and gross profit 7,000 (2,000 own goods, 5,000 other shops), nothing cut off.
+  - **Stock arrived:** Sugar went from 3,600 to 4,500, and the below-cost warning shows.
+- **Local Windows build of v2.0.27** (`cargo build --release --locked --features tauri/custom-protocol`), driven over WebView2 DevTools: Print receipt opened the receipt window at 24,24 with the real print dialog. Pressing Cancel there closed the window by itself and left only the till.
+- **v2.0.27 release:**
+  - the Release, Build check and Deploy cloud runs all succeeded, and the release has Windows, Linux and both Mac builds; `latest.json` says 2.0.27;
+  - the Windows job reports WaitOnAddress, WakeByAddressSingle and WakeByAddressAll from `api-ms-win-core-synch-l1-2-0.dll`, and no `vertdll.dll`;
+  - `https://pos.faltasi.com/health` answers 200, and the live scripts contain the new words and no longer contain "Add Brk line" or "Ongeza mstari wa winga". Nobody signed in to the live site to test.
+
+### Manual follow-up required
+- **Ask the client what "Print list" is.** Have them update, sell one item and print. If the sale still can't be finished, ask for a photo of the screen.
+- **On a shop PC with a printer:** print one receipt on paper from the receipt window and check that the window closes after printing. Only Cancel was tested here, so nothing was sent to a printer.
+- **Roles:** the owner ticks "Record sales for past days" for any staff who should have it.
+- **Old sales saved with an empty Brk share** still count the whole price as profit. The app can't know what was paid. Void and record them again with the right amount, if the owner wants them corrected.
